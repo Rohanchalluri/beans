@@ -1,7 +1,7 @@
-import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
+import { createElement, lazy, type ComponentType, type LazyExoticComponent } from 'react'
 
 export type CategoryId =
-  | 'images' | 'pdf' | 'data' | 'developer' | 'text' | 'design'
+  | 'convert' | 'images' | 'pdf' | 'data' | 'developer' | 'text' | 'design'
   | 'files' | 'utilities' | 'security' | 'media' | 'business' | 'career'
 
 export interface Category {
@@ -12,6 +12,7 @@ export interface Category {
 }
 
 export const CATEGORIES: Category[] = [
+  { id: 'convert', name: 'Converters', color: '#d6efe0', glyph: '⇄' },
   { id: 'images', name: 'Images', color: '#dfe3fb', glyph: '▣' },
   { id: 'pdf', name: 'PDF', color: '#fbe0dc', glyph: '❏' },
   { id: 'data', name: 'Data', color: '#dff1e2', glyph: '▤' },
@@ -47,6 +48,13 @@ const t = (
   opts: { featured?: boolean; keywords?: string[] } = {},
 ): Tool => ({ id, name, category, glyph, description, Component: lazy(load), ...opts })
 
+// same component, different starting setup
+function withProps<P extends object>(load: () => Promise<{ default: ComponentType<P> }>, props: P) {
+  return () => load().then((m) => ({ default: () => createElement(m.default, props) }))
+}
+const data = (from: string, to: string) => withProps(() => import('./tools/convert/DataConverter'), { from, to } as never)
+const media = (mode: string) => withProps(() => import('./tools/convert/MediaConverter'), { mode } as never)
+
 export const TOOLS: Tool[] = [
   // Core tools, shown first on the home page.
   t('photo-editor', 'Photo Editor', 'images', '✦', 'Adjust brightness, contrast and color, rotate, flip and resize photos.', () => import('./tools/PhotoEditor'), { featured: true, keywords: ['crop', 'filter', 'rotate', 'resize'] }),
@@ -61,6 +69,32 @@ export const TOOLS: Tool[] = [
   t('unit-converter', 'Unit Converter', 'utilities', '⇆', 'Length, weight, temperature, area, volume, speed, data and time.', () => import('./tools/UnitConverter'), { featured: true, keywords: ['convert', 'measure'] }),
   t('zip-creator', 'ZIP Creator', 'files', '⬚', 'Bundle files into a ZIP, or open a ZIP and extract files.', () => import('./tools/ZipCreator'), { featured: true, keywords: ['archive', 'compress', 'unzip', 'extract'] }),
   t('word-counter', 'Word Counter', 'text', '≡', 'Count words, characters, sentences and reading time.', () => import('./tools/WordCounter'), { featured: true, keywords: ['characters', 'count'] }),
+
+  // Converters
+  t('images-to-pdf', 'Images to PDF', 'convert', 'PDF', 'Turn JPG, PNG and other images into a single PDF.', () => import('./tools/convert/ImagesToPdf'), { keywords: ['jpg to pdf', 'png to pdf', 'photo'] }),
+  t('pdf-to-images', 'PDF to Images', 'convert', 'IMG', 'Save every PDF page as a PNG or JPG.', () => import('./tools/convert/PdfToImages'), { keywords: ['pdf to jpg', 'pdf to png'] }),
+  t('pdf-to-text', 'PDF to Text', 'convert', 'TXT', 'Pull all the text out of a PDF.', () => import('./tools/convert/PdfToText'), { keywords: ['extract', 'txt'] }),
+  t('text-to-pdf', 'Text to PDF', 'convert', 'PDF', 'Turn plain text into a clean, paginated PDF.', () => import('./tools/convert/TextToPdf'), { keywords: ['txt to pdf'] }),
+  t('word-to-html', 'Word to HTML / Text', 'convert', 'DOC', 'Convert .docx files to HTML, Markdown or plain text.', () => import('./tools/convert/WordConverter'), { keywords: ['docx', 'word to text', 'word to markdown'] }),
+  t('markdown-to-html', 'Markdown to HTML', 'convert', 'MD', 'Convert Markdown to HTML with a live preview.', withProps(() => import('./tools/convert/MarkdownHtml'), { initial: 'md2html' as const }), { keywords: ['md'] }),
+  t('html-to-markdown', 'HTML to Markdown', 'convert', 'MD', 'Convert HTML into clean Markdown.', withProps(() => import('./tools/convert/MarkdownHtml'), { initial: 'html2md' as const }), { keywords: ['md'] }),
+  t('heic-to-jpg', 'HEIC to JPG', 'convert', 'HEIC', 'Convert iPhone HEIC photos to JPG or PNG.', () => import('./tools/convert/HeicToJpg'), { keywords: ['iphone', 'heif', 'apple'] }),
+  t('svg-to-png', 'SVG to PNG', 'convert', 'SVG', 'Render SVG files to PNG, JPG or WebP at any size.', () => import('./tools/convert/SvgToPng'), { keywords: ['vector', 'rasterize'] }),
+  t('image-to-ico', 'Image to ICO', 'convert', 'ICO', 'Make a multi-size .ico favicon from any image.', () => import('./tools/convert/ImageToIco'), { keywords: ['favicon', 'icon'] }),
+  t('csv-to-json', 'CSV to JSON', 'convert', 'CSV', 'Convert CSV rows into a JSON array.', data('csv', 'json')),
+  t('json-to-csv', 'JSON to CSV', 'convert', 'JSON', 'Flatten JSON into a CSV table.', data('json', 'csv')),
+  t('excel-to-csv', 'Excel to CSV', 'convert', 'XLS', 'Convert .xlsx spreadsheets to CSV.', data('xlsx', 'csv'), { keywords: ['xlsx', 'spreadsheet'] }),
+  t('excel-to-json', 'Excel to JSON', 'convert', 'XLS', 'Convert .xlsx spreadsheets to JSON.', data('xlsx', 'json'), { keywords: ['xlsx', 'spreadsheet'] }),
+  t('csv-to-excel', 'CSV to Excel', 'convert', 'XLS', 'Turn a CSV file into an .xlsx spreadsheet.', data('csv', 'xlsx'), { keywords: ['xlsx', 'spreadsheet'] }),
+  t('json-to-excel', 'JSON to Excel', 'convert', 'XLS', 'Turn JSON data into an .xlsx spreadsheet.', data('json', 'xlsx'), { keywords: ['xlsx', 'spreadsheet'] }),
+  t('json-to-yaml', 'JSON to YAML', 'convert', 'YML', 'Convert JSON to YAML.', data('json', 'yaml'), { keywords: ['yml'] }),
+  t('yaml-to-json', 'YAML to JSON', 'convert', 'YML', 'Convert YAML to JSON.', data('yaml', 'json'), { keywords: ['yml'] }),
+  t('xml-to-json', 'XML to JSON', 'convert', 'XML', 'Convert XML documents to JSON.', data('xml', 'json')),
+  t('json-to-xml', 'JSON to XML', 'convert', 'XML', 'Convert JSON to XML.', data('json', 'xml')),
+  t('video-converter', 'Video Converter', 'convert', '▶', 'Convert between MP4, WebM, MOV, MKV and AVI, and resize.', media('video'), { keywords: ['mp4', 'webm', 'mov', 'mkv', 'avi'] }),
+  t('audio-converter', 'Audio Converter', 'convert', '♪', 'Convert between MP3, WAV, M4A, OGG, Opus and FLAC.', media('audio'), { keywords: ['mp3', 'wav', 'm4a', 'flac', 'ogg'] }),
+  t('video-to-audio', 'Video to Audio', 'convert', '♫', 'Extract the soundtrack from a video as MP3, WAV and more.', media('extract'), { keywords: ['mp4 to mp3', 'extract audio'] }),
+  t('video-to-gif', 'Video to GIF', 'convert', 'GIF', 'Turn a video clip into an animated GIF.', media('gif'), { keywords: ['animated', 'mp4 to gif'] }),
 
   // Quick extras.
   t('base64', 'Base64 Encode / Decode', 'developer', 'b64', 'Encode or decode text and files as Base64.', () => import('./tools/Base64Tool'), { keywords: ['encode', 'decode'] }),

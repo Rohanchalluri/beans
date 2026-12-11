@@ -15,6 +15,7 @@ export function Home({ onSearch }: { onSearch: () => void }) {
         <button className="btn primary" onClick={onSearch}>Find a tool <kbd>Ctrl K</kbd></button>
       </section>
       <Section title="Most used"><ToolGrid tools={TOOLS.filter((x) => x.featured)} compact /></Section>
+      <Section title="File converters" more={<a href={href('category/convert')}>All →</a>}><ToolGrid tools={toolsIn('convert')} compact /></Section>
       {favs.length > 0 && <Section title="Your favorites"><ToolGrid tools={favs} compact /></Section>}
       {recent.length > 0 && <Section title="Recently used" more={<a href={href('recent')}>All →</a>}><ToolGrid tools={recent} compact /></Section>}
       <Section title="Browse by category">

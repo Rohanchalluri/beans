@@ -5,4 +5,6 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: './',
   plugins: [react()],
+  // ffmpeg spins up its own worker, which breaks if vite pre-bundles it
+  optimizeDeps: { exclude: ['@ffmpeg/ffmpeg'] },
 })

@@ -13,6 +13,12 @@ I built this because I kept using random online converters for things like mergi
 - **Text**: word counter, case converter
 - **Security**: password generator, hashes
 - **Other**: unit converter, zip/unzip
+- **Converters**:
+  - images to PDF, PDF to images, PDF to text, text to PDF
+  - Word (.docx) to HTML / Markdown / text, Markdown and HTML both ways
+  - HEIC to JPG, SVG to PNG, image to ICO
+  - CSV, TSV, JSON, YAML, XML and Excel (.xlsx) to each other
+  - video (MP4, WebM, MOV, MKV, AVI), audio (MP3, WAV, M4A, OGG, Opus, FLAC), video to audio, video to GIF
 
 Plus search (Ctrl+K), favorites, recently used, dark mode, and it works offline once loaded. Favorites and history are kept in localStorage only.
 
@@ -27,7 +33,7 @@ npm run dev
 
 ## Stack
 
-React + TypeScript + Vite. pdf-lib and pdf.js for PDFs, JSZip, Papa Parse, browser-image-compression. Everything else is plain browser APIs (canvas, Web Crypto, File API).
+React + TypeScript + Vite. pdf-lib and pdf.js for PDFs, ffmpeg.wasm for audio/video, mammoth for Word files, heic2any, js-yaml, fast-xml-parser, read-excel-file, marked, turndown, JSZip, Papa Parse, browser-image-compression. The .xlsx writer is hand-rolled on top of JSZip. Everything else is plain browser APIs (canvas, Web Crypto, File API).
 
 ## Adding a tool
 
