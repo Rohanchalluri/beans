@@ -1,0 +1,11 @@
+{
+  "name": "Beans",
+  "short_name": "Beans",
+  "description": "Private, in-browser tools. Nothing leaves your device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#1f5c3d",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
