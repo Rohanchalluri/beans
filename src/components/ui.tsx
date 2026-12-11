@@ -1,5 +1,6 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { copyText } from '../lib/files'
+import { takePending } from '../lib/pending'
 
 export function FileDrop({ accept, multiple, onFiles, label, hint }: {
   accept?: string; multiple?: boolean; onFiles: (files: File[]) => void; label?: string; hint?: string
@@ -7,6 +8,11 @@ export function FileDrop({ accept, multiple, onFiles, label, hint }: {
   const input = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
   const take = (list: FileList | null) => { if (list && list.length) onFiles(Array.from(list)) }
+  useEffect(() => {
+    const f = takePending(accept)
+    if (f) onFiles(multiple ? f : f.slice(0, 1))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   return (
     <div
       className={'drop' + (over ? ' over' : '')}
@@ -19,6 +25,7 @@ export function FileDrop({ accept, multiple, onFiles, label, hint }: {
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') input.current?.click() }}
     >
       <input ref={input} type="file" hidden accept={accept} multiple={multiple} onChange={(e) => { take(e.target.files); e.target.value = '' }} />
+      <span className="drop-icon" aria-hidden>⬆</span>
       <strong>{label ?? (multiple ? 'Drop files here or click to choose' : 'Drop a file here or click to choose')}</strong>
       <span className="muted">{hint ?? 'Files are processed on this device and never uploaded.'}</span>
     </div>

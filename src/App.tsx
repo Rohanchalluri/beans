@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Sidebar } from './components/Sidebar'
+import { Navbar } from './components/Navbar'
+import { Footer } from './components/Footer'
+import { Toaster } from './components/Toaster'
 import { CommandPalette } from './components/CommandPalette'
-import { About, CategoryPage, Favorites, Home, NotFound, Recent, ToolPage } from './components/Pages'
+import { Home } from './components/Home'
+import { About, CategoryPage, Favorites, NotFound, ToolPage } from './components/Pages'
 import { useRoute } from './lib/router'
 
 export default function App() {
   const route = useRoute()
   const [search, setSearch] = useState(false)
-  const [menu, setMenu] = useState(false)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -16,29 +18,24 @@ export default function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
-  useEffect(() => { window.scrollTo(0, 0); setMenu(false); setSearch(false) }, [route])
+  useEffect(() => { window.scrollTo(0, 0); setSearch(false) }, [route])
 
   const [kind, arg] = route.split('/')
   let page
-  if (!kind) page = <Home onSearch={() => setSearch(true)} />
+  if (!kind) page = <Home />
   else if (kind === 'tool') page = <ToolPage key={arg} id={arg} />
-  else if (kind === 'category') page = <CategoryPage id={arg} />
-  else if (kind === 'favorites') page = <Favorites />
-  else if (kind === 'recent') page = <Recent />
+  else if (kind === 'category') page = <CategoryPage key={arg} id={arg} />
+  else if (kind === 'favorites' || kind === 'recent') page = <Favorites />
   else if (kind === 'about') page = <About />
   else page = <NotFound />
 
   return (
-    <div className="layout">
-      <header className="topbar">
-        <button className="btn icon" aria-label="Menu" onClick={() => setMenu((m) => !m)}>☰</button>
-        <a href="#/" className="brand"><img src="./favicon.svg" alt="" /> Beans</a>
-        <button className="btn icon" aria-label="Search" onClick={() => setSearch(true)}>⌕</button>
-      </header>
-      <Sidebar route={route} onSearch={() => setSearch(true)} open={menu} onNavigate={() => setMenu(false)} />
-      {menu && <div className="scrim" onClick={() => setMenu(false)} />}
-      <main>{page}</main>
+    <>
+      <Navbar route={route} onSearch={() => setSearch(true)} />
+      <main key={route} className="fade-in">{page}</main>
+      <Footer />
       <CommandPalette open={search} onClose={() => setSearch(false)} />
-    </div>
+      <Toaster />
+    </>
   )
 }

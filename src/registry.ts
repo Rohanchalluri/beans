@@ -7,24 +7,26 @@ export type CategoryId =
 export interface Category {
   id: CategoryId
   name: string
-  color: string // tile background
+  color: string // soft background
+  accent: string // strong color for text/borders
   glyph: string
+  blurb: string
 }
 
 export const CATEGORIES: Category[] = [
-  { id: 'convert', name: 'Converters', color: '#d6efe0', glyph: '⇄' },
-  { id: 'images', name: 'Images', color: '#dfe3fb', glyph: '▣' },
-  { id: 'pdf', name: 'PDF', color: '#fbe0dc', glyph: '❏' },
-  { id: 'data', name: 'Data', color: '#dff1e2', glyph: '▤' },
-  { id: 'developer', name: 'Developer', color: '#e6e0fa', glyph: '{}' },
-  { id: 'text', name: 'Text', color: '#fbf0cf', glyph: 'T' },
-  { id: 'design', name: 'Design', color: '#f8dff0', glyph: '◐' },
-  { id: 'files', name: 'Files', color: '#d9f0ee', glyph: '▢' },
-  { id: 'utilities', name: 'Utilities', color: '#efe7da', glyph: '⚙' },
-  { id: 'security', name: 'Security', color: '#dcebf8', glyph: '⚿' },
-  { id: 'media', name: 'Media', color: '#fde5d2', glyph: '▶' },
-  { id: 'business', name: 'Business', color: '#e9e4dc', glyph: '₹' },
-  { id: 'career', name: 'Career', color: '#dff4f8', glyph: '✎' },
+  { id: 'convert', name: 'Converters', color: '#e6dcff', accent: '#6c4cf5', glyph: '⇄', blurb: 'Any file, any format' },
+  { id: 'pdf', name: 'PDF', color: '#ffe0e0', accent: '#e8484b', glyph: '❏', blurb: 'Merge, split, shrink' },
+  { id: 'images', name: 'Images', color: '#dcefff', accent: '#2f8be6', glyph: '▣', blurb: 'Edit, compress, convert' },
+  { id: 'data', name: 'Data', color: '#d6f5ec', accent: '#16a383', glyph: '▤', blurb: 'Tables and spreadsheets' },
+  { id: 'developer', name: 'Developer', color: '#efe3ff', accent: '#8f4ce0', glyph: '{}', blurb: 'Encode, format, generate' },
+  { id: 'text', name: 'Text', color: '#fff1cc', accent: '#c98a00', glyph: 'T', blurb: 'Count and transform' },
+  { id: 'design', name: 'Design', color: '#ffe0f1', accent: '#e0479a', glyph: '◐', blurb: 'Colors and shapes' },
+  { id: 'files', name: 'Files', color: '#d9f3f6', accent: '#1597a8', glyph: '▢', blurb: 'Archives and bundles' },
+  { id: 'utilities', name: 'Utilities', color: '#ffe8d6', accent: '#e2701e', glyph: '⚙', blurb: 'Handy everyday helpers' },
+  { id: 'security', name: 'Security', color: '#dfe6ff', accent: '#4361ee', glyph: '⚿', blurb: 'Passwords and hashes' },
+  { id: 'media', name: 'Media', color: '#ffe3d9', accent: '#e85a2c', glyph: '▶', blurb: 'Audio and video' },
+  { id: 'business', name: 'Business', color: '#ece6dc', accent: '#8a6a3b', glyph: '₹', blurb: 'Invoices and money' },
+  { id: 'career', name: 'Career', color: '#dff4f8', accent: '#1d8fa8', glyph: '✎', blurb: 'Resumes and letters' },
 ]
 
 export interface Tool {

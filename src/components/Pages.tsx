@@ -1,116 +1,106 @@
-import { Suspense, useEffect } from 'react'
-import { CATEGORIES, TOOLS, categoryById, toolById, toolsIn, type CategoryId } from '../registry'
+import { Suspense, useEffect, type CSSProperties } from 'react'
+import { TOOLS, categoryById, toolById, toolsIn, type CategoryId } from '../registry'
 import { href } from '../lib/router'
 import { clearRecent, pushRecent, toggleFavorite, useList } from '../lib/store'
 import { ToolGrid } from './ToolTile'
 
-export function Home({ onSearch }: { onSearch: () => void }) {
-  const favs = useList('beans.favorites').map(toolById).filter((x) => x !== undefined)
-  const recent = useList('beans.recent').map(toolById).filter((x) => x !== undefined).slice(0, 6)
+function Banner({ soft, accent, glyph, title, sub, crumb, children }: { soft: string; accent: string; glyph: string; title: string; sub?: string; crumb?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <div className="page">
-      <section className="hero">
-        <h1>Your everyday tools, kept on your device.</h1>
-        <p className="muted">Beans converts, compresses and edits files right in your browser. Nothing is uploaded, so it is safe for private documents.</p>
-        <button className="btn primary" onClick={onSearch}>Find a tool <kbd>Ctrl K</kbd></button>
-      </section>
-      <Section title="Most used"><ToolGrid tools={TOOLS.filter((x) => x.featured)} compact /></Section>
-      <Section title="File converters" more={<a href={href('category/convert')}>All →</a>}><ToolGrid tools={toolsIn('convert')} compact /></Section>
-      {favs.length > 0 && <Section title="Your favorites"><ToolGrid tools={favs} compact /></Section>}
-      {recent.length > 0 && <Section title="Recently used" more={<a href={href('recent')}>All →</a>}><ToolGrid tools={recent} compact /></Section>}
-      <Section title="Browse by category">
-        <div className="grid compact">
-          {CATEGORIES.filter((c) => toolsIn(c.id).length).map((c) => (
-            <a key={c.id} className="tile tile-link" href={href(`category/${c.id}`)}>
-              <span className="glyph" style={{ background: c.color }}>{c.glyph}</span>
-              <span className="tile-text"><strong>{c.name}</strong><span className="muted">{toolsIn(c.id).length} {toolsIn(c.id).length === 1 ? "tool" : "tools"}</span></span>
-            </a>
-          ))}
+    <section className="banner" style={{ '--soft': soft, '--accent': accent } as CSSProperties}>
+      <div className="banner-inner">
+        {crumb && <div className="crumbs">{crumb}</div>}
+        <div className="banner-row">
+          <span className="glyph lg">{glyph}</span>
+          <div className="banner-text"><h1>{title}</h1>{sub && <p>{sub}</p>}</div>
+          {children}
         </div>
-      </Section>
-    </div>
+      </div>
+    </section>
   )
-}
-
-function Section({ title, more, children }: { title: string; more?: React.ReactNode; children: React.ReactNode }) {
-  return <section className="section"><div className="section-head"><h2>{title}</h2>{more}</div>{children}</section>
 }
 
 export function CategoryPage({ id }: { id: string }) {
   const cat = categoryById(id)
   if (!cat) return <NotFound />
+  const tools = toolsIn(cat.id as CategoryId)
   return (
-    <div className="page">
-      <h1>{cat.name}</h1>
-      <ToolGrid tools={toolsIn(cat.id as CategoryId)} />
-    </div>
+    <>
+      <Banner soft={cat.color} accent={cat.accent} glyph={cat.glyph} title={cat.name} sub={`${cat.blurb} · ${tools.length} ${tools.length === 1 ? 'tool' : 'tools'}`} crumb={<a href={href('')}>Home</a>} />
+      <div className="page"><ToolGrid tools={tools} /></div>
+    </>
   )
 }
 
 export function ToolPage({ id }: { id: string }) {
   const tool = toolById(id)
   const favs = useList('beans.favorites')
-  useEffect(() => { if (tool) { pushRecent(tool.id); document.title = `${tool.name} · Beans` } return () => { document.title = 'Beans' } }, [tool])
+  useEffect(() => { if (tool) { pushRecent(tool.id); document.title = `${tool.name} · beans` } return () => { document.title = 'beans' } }, [tool])
   if (!tool) return <NotFound />
   const cat = categoryById(tool.category)!
   const fav = favs.includes(tool.id)
+  const related = toolsIn(tool.category).filter((t) => t.id !== tool.id).slice(0, 4)
   return (
-    <div className="page tool-page">
-      <div className="crumbs"><a href={href(`category/${cat.id}`)}>{cat.name}</a></div>
-      <div className="tool-head">
-        <span className="glyph lg" style={{ background: cat.color }}>{tool.glyph}</span>
-        <div>
-          <h1>{tool.name}</h1>
-          <p className="muted">{tool.description}</p>
+    <>
+      <Banner soft={cat.color} accent={cat.accent} glyph={tool.glyph} title={tool.name} sub={tool.description}
+        crumb={<><a href={href('')}>Home</a> / <a href={href(`category/${cat.id}`)}>{cat.name}</a></>}>
+        <button className={'fav-btn' + (fav ? ' on' : '')} onClick={() => toggleFavorite(tool.id)}>{fav ? '♥ Saved' : '♡ Save'}</button>
+      </Banner>
+      <div className="page tool-page" style={{ '--accent': cat.accent, '--soft': cat.color } as CSSProperties}>
+        <div className="tool-body">
+          <Suspense fallback={<div className="loading"><span /><span /><span /></div>}><tool.Component /></Suspense>
         </div>
-        <button className={'btn star-btn' + (fav ? ' on' : '')} onClick={() => toggleFavorite(tool.id)}>{fav ? '★ Favorite' : '☆ Favorite'}</button>
+        <p className="privacy-note">🔒 Runs on your device. Your files are never uploaded.</p>
+        {related.length > 0 && (
+          <section className="section">
+            <div className="section-head"><h2>More {cat.name.toLowerCase()} tools</h2><a href={href(`category/${cat.id}`)}>See all →</a></div>
+            <ToolGrid tools={related} />
+          </section>
+        )}
       </div>
-      <div className="tool-body">
-        <Suspense fallback={<p className="muted">Loading…</p>}><tool.Component /></Suspense>
-      </div>
-      <p className="privacy-note">🔒 Runs on this device. Your files are never uploaded.</p>
-    </div>
+    </>
   )
 }
 
 export function Favorites() {
   const favs = useList('beans.favorites').map(toolById).filter((x) => x !== undefined)
-  return (
-    <div className="page">
-      <h1>Favorites</h1>
-      {favs.length ? <ToolGrid tools={favs} /> : <p className="muted">Tap the star on any tool to keep it here. Favorites are stored only in this browser.</p>}
-    </div>
-  )
-}
-
-export function Recent() {
   const recent = useList('beans.recent').map(toolById).filter((x) => x !== undefined)
   return (
-    <div className="page">
-      <div className="section-head"><h1>Recent</h1>{recent.length > 0 && <button className="btn" onClick={clearRecent}>Clear</button>}</div>
-      {recent.length ? <ToolGrid tools={recent} /> : <p className="muted">Tools you open show up here. Only the tool names are kept, in this browser.</p>}
-    </div>
+    <>
+      <Banner soft="#ffe0ec" accent="#e0477a" glyph="♥" title="Your tools" sub="Saved tools and recent history live only in this browser." />
+      <div className="page">
+        <section className="section">
+          <div className="section-head"><h2>Saved</h2></div>
+          {favs.length ? <ToolGrid tools={favs} /> : <div className="empty">Tap the ♡ on any tool to save it here.</div>}
+        </section>
+        <section className="section">
+          <div className="section-head"><h2>Recently used</h2>{recent.length > 0 && <button className="btn small" onClick={clearRecent}>Clear</button>}</div>
+          {recent.length ? <ToolGrid tools={recent} /> : <div className="empty">Tools you open will show up here.</div>}
+        </section>
+      </div>
+    </>
   )
 }
 
 export function About() {
   return (
-    <div className="page prose">
-      <h1>About Beans</h1>
-      <p>Beans is a personal toolbox for everyday file, text and developer jobs. Every tool runs entirely inside your browser using built-in web APIs and open-source libraries.</p>
-      <h2>Privacy</h2>
-      <ul>
-        <li>Files you open are read and processed on your device. They are never sent to a server.</li>
-        <li>There are no accounts, no analytics and no tracking.</li>
-        <li>Favorites and recent tools are saved in this browser's local storage only.</li>
-        <li>Once loaded, Beans keeps working offline. You can also install it as an app from your browser menu.</li>
-      </ul>
-      <h2>Tools</h2>
-      <p>Beans currently has {TOOLS.length} tools, with more being added.</p>
-    </div>
+    <>
+      <Banner soft="#e6dcff" accent="#6c4cf5" glyph="?" title="About beans" sub="Everyday file tools that respect your privacy." />
+      <div className="page prose">
+        <p>beans is a toolbox for the small jobs that come up every day: merging PDFs, shrinking photos, converting a spreadsheet, pulling the audio out of a video. Every tool runs entirely inside your browser.</p>
+        <h2>Privacy</h2>
+        <ul>
+          <li>Files you open are processed on your device. They are never sent to a server.</li>
+          <li>No accounts, no analytics, no tracking.</li>
+          <li>Saved tools and history are kept in this browser's local storage only.</li>
+          <li>Once loaded, beans keeps working offline. You can install it as an app from your browser menu.</li>
+        </ul>
+        <h2>What's inside</h2>
+        <p>{TOOLS.length} tools across PDFs, images, data, documents, audio and video.</p>
+      </div>
+    </>
   )
 }
 
 export function NotFound() {
-  return <div className="page"><h1>Not found</h1><p><a href={href('')}>Back to home</a></p></div>
+  return <div className="page empty-page"><h1>Page not found</h1><p><a className="btn primary" href={href('')}>Back to home</a></p></div>
 }

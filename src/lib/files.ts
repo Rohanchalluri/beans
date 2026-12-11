@@ -1,3 +1,5 @@
+import { toast } from './toast'
+
 export function download(data: Blob | string, filename: string, type = 'text/plain') {
   const blob = typeof data === 'string' ? new Blob([data], { type }) : data
   const url = URL.createObjectURL(blob)
@@ -8,6 +10,7 @@ export function download(data: Blob | string, filename: string, type = 'text/pla
   a.click()
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  toast(`Saved ${filename}`)
 }
 
 export function formatBytes(n: number) {

@@ -31,7 +31,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         <ul>
           {results.map((r, n) => (
             <li key={r.id} className={n === i ? 'active' : ''} onMouseEnter={() => setI(n)} onClick={() => go(r.id)}>
-              <span className="glyph sm" style={{ background: categoryById(r.category)!.color }}>{r.glyph}</span>
+              <span className="glyph sm" style={{ background: categoryById(r.category)!.color, color: categoryById(r.category)!.accent }}>{r.glyph}</span>
               <span><strong>{r.name}</strong><span className="muted"> · {categoryById(r.category)!.name}</span></span>
             </li>
           ))}
